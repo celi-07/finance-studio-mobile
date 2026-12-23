@@ -46,7 +46,8 @@
             "image": "./assets/splash-dark.png"
           }
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "web": {
       "bundler": "metro",

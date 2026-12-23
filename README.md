@@ -57,16 +57,23 @@ Native sessions are chunked and stored in Expo SecureStore. Writes publish a new
 
 ## Features
 
-| Section   | Mobile behavior                                                                                                                                                                   |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overview  | Cash balance, cash flow, summaries, spending breakdown, recent activity, account balances, currency summaries, activity calendar, savings goals, wealth and income/expense charts |
-| Entries   | Virtualized activity list, search/type/account filters, add/edit/delete, transfers, contributions/withdrawals, custom fields, split reimbursement claims                          |
-| Claims    | Outstanding claims, status/person filters, record a deposit, link an existing income payment, inspect and remove individual payments                                              |
-| Invest    | Portfolio estimates, contributions/withdrawals, create and edit valuations                                                                                                        |
-| Assistant | Same local English/Indonesian draft parser as the website, follow-up revisions, manual review before saving                                                                       |
-| Settings  | Manage accounts, currencies, categories, custom fields, saved people and sheets; archive records; record weekly/monthly balances; sign out                                        |
+| Section   | Mobile behavior                                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview  | Cash balance, cash flow, summaries, spending breakdown, recent activity, account balances, currency summaries, activity calendar, savings goals, wealth and income/expense charts     |
+| Entries   | Virtualized activity list, search/type/account filters, add/edit/delete, transfers, contributions/withdrawals, custom fields, split reimbursement claims                              |
+| Claims    | Outstanding claims, status/person filters, record a deposit, link an existing income payment, inspect and remove individual payments                                                  |
+| Invest    | Portfolio estimates, contributions/withdrawals, create and edit valuations                                                                                                            |
+| Assistant | Instant English/Indonesian answers and drafts without AI, streamed AI chat, statement and photo attachments, saving several drafts at once, approving suggested changes, sharing PDFs |
+| Settings  | Manage accounts, currencies, categories, custom fields, saved people and sheets; archive records; record weekly/monthly balances; sign out                                            |
 
 All four reporting screens share A4 PDF statements through the native share sheet. Transaction exports respect active filters while preserving the full-period running balance. HTML output escapes user data. Web uses the browser print dialog. PDFs use platform fonts, so their typography differs from the website's embedded-font PDF generator.
+
+### Assistant
+
+- Common questions, simple entries and transfers are handled on the device, including in the demo. `src/domain/quick-*.ts` and `assistant-report.ts` are ported from the website's `lib` folder. Keep them in step.
+- Everything else goes to the website's `/api/assistant` with the signed-in session, so no AI key is stored in the app. Google Gemini processes those messages, attachments and relevant records.
+- Nothing is saved until the user confirms it. Combined reimbursement payments and undoing payments are finished on the website.
+- The Expo web build cannot call the website's AI, because the website accepts browser requests only from its own pages. `EXPO_PUBLIC_WEBSITE_URL` points the app at another server for testing.
 
 Desktop spreadsheet entry, combined multi-claim payment management, whole-sheet deletion, signup/password recovery, and custom-field reordering remain available on the website. Combined payments from the website are included correctly in mobile balances and reports; the app does not delete one constituent of a combined payment. All supported mobile changes use the existing tables and triggers. No new database, server, migrations, or deployment of the website is required.
 
