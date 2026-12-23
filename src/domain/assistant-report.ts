@@ -155,11 +155,13 @@ export function financialReport(
           balance: safeMoney(row.value, currency),
           valuation_date: row.valuation?.valued_on ?? null,
         })),
-        outstanding_claims: report.claims.map((row) => ({
-          description: row.entry.description,
-          person: row.counterparty,
-          remaining: safeMoney(row.remaining, currency),
-        })),
+        outstanding_claims: report.claims
+          .filter((row) => row.remaining > 0)
+          .map((row) => ({
+            description: row.entry.description,
+            person: row.counterparty,
+            remaining: safeMoney(row.remaining, currency),
+          })),
       };
     }),
   };
