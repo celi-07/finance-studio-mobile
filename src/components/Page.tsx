@@ -1,5 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  RefreshControl,
+  ScrollView,
+  View,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, ChevronRight, FileDown, Plus, SlidersHorizontal } from 'lucide-react-native';
 import { usePullRefresh } from '../ui/use-pull-refresh';
@@ -259,25 +265,27 @@ export function Page({
               </Sheet>
             )}
             {scroll ? (
-              <ScrollView
-                testID="screen-scroll"
-                showsVerticalScrollIndicator={false}
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{
-                  padding: 17,
-                  paddingBottom: screenBottomPadding(insets.bottom),
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={pull.refreshing}
-                    tintColor={t.accent}
-                    onRefresh={pull.onRefresh}
-                  />
-                }
-              >
-                {content}
-              </ScrollView>
+              <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+                <ScrollView
+                  testID="screen-scroll"
+                  showsVerticalScrollIndicator={false}
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={{
+                    padding: 17,
+                    paddingBottom: screenBottomPadding(insets.bottom),
+                  }}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={pull.refreshing}
+                      tintColor={t.accent}
+                      onRefresh={pull.onRefresh}
+                    />
+                  }
+                >
+                  {content}
+                </ScrollView>
+              </KeyboardAvoidingView>
             ) : (
               <View style={{ flex: 1, paddingHorizontal: 17, paddingTop: 17 }}>{content}</View>
             )}

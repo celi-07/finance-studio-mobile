@@ -422,6 +422,16 @@ export function draftFrom(entry: Entry, currency: Currency = defaultCurrency): E
 type Validation =
   { entry: Entry; errors?: undefined } | { entry?: undefined; errors: Record<string, string> };
 export type ReimbursementMode = 'none' | 'partial' | 'full' | 'split';
+export function reimbursementMode(
+  draft: EntryDraft,
+  currency = defaultCurrency,
+): ReimbursementMode {
+  if (draft.people?.length) return 'split';
+  if (!draft.reimbursable) return 'none';
+  return parseMoney(draft.reimbursable, currency) === parseMoney(draft.amount, currency)
+    ? 'full'
+    : 'partial';
+}
 export const fullReimbursement = 'Full';
 export const maxReimbursementPeople = 30;
 

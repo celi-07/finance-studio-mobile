@@ -66,7 +66,7 @@ function dateFrom(token: string, dateToday: string) {
     );
   return parseDate(token);
 }
-function amountFrom(text: string, fallback: Currency) {
+export function amountFrom(text: string, fallback: Currency) {
   const amounts = [...text.matchAll(amountPattern)];
   if (amounts.length !== 1)
     throw Error('Include one amount, such as 27rb, Rp 27.000, or USD 14.50.');

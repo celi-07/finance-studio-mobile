@@ -20,6 +20,7 @@ import {
   newId,
   parseDate,
   parseMoney,
+  reimbursementMode,
   today,
   validateFormEntry,
   workspaceForBook,
@@ -135,7 +136,9 @@ function EntryForm({ editor }: { editor: Extract<Editor, { type: 'entry' }> }) {
           : 'partial'
         : editor.claim
           ? 'full'
-          : 'none',
+          : editor.draft
+            ? reimbursementMode(editor.draft, currencyForAccount(data, editor.draft.account_id))
+            : 'none',
   );
   const initial = useRef(JSON.stringify({ draft, mode }));
   const [errors, setErrors] = useState<Record<string, string>>({});
