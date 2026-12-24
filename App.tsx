@@ -15,6 +15,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ThemeProvider, useTheme } from './src/ui/theme';
 import { AuthProvider, useAuth } from './src/state/auth';
 import { WorkspaceProvider } from './src/state/workspace';
+import { HoldingsProvider } from './src/state/holdings';
 import { FinanceProvider } from './src/state/finance';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { Overview } from './src/screens/Overview';
@@ -81,7 +82,9 @@ function Root({ fontsReady }: { fontsReady: boolean }) {
       {auth.demo || auth.verified ? (
         <WorkspaceProvider key={auth.demo ? 'demo' : auth.session!.user.id}>
           <FinanceProvider>
-            <Studio />
+            <HoldingsProvider>
+              <Studio />
+            </HoldingsProvider>
           </FinanceProvider>
         </WorkspaceProvider>
       ) : (

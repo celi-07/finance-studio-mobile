@@ -120,6 +120,24 @@ export type Valuation = {
   investment_account_id: string;
   valued_on: string;
   value_minor: number;
+  source?: 'holdings' | null;
+  replaced_minor?: number | null;
+};
+/** An asset inside an investment account. Quantities and prices are text, so long decimals survive saving. */
+export type Holding = {
+  id: string;
+  account_id: string;
+  kind: 'crypto' | 'security' | 'cash' | 'custom';
+  symbol: string;
+  name: string;
+  quantity: string;
+  cost_minor: number | null;
+  price: string | null;
+  price_currency: string | null;
+  rate: string | null;
+  priced_at: string | null;
+  price_source: 'yahoo' | 'manual' | null;
+  updated_on: string;
 };
 export type BalanceUpdate = {
   id: string;
@@ -139,6 +157,7 @@ export type Workspace = {
   reimbursement_receipts: Receipt[];
   investment_valuations: Valuation[];
   balance_updates: BalanceUpdate[];
+  investment_holdings: Holding[];
 };
 export type Collection = keyof Workspace;
 export type EntryDraft = Omit<
@@ -163,6 +182,7 @@ export const emptyWorkspace: Workspace = {
   reimbursement_receipts: [],
   investment_valuations: [],
   balance_updates: [],
+  investment_holdings: [],
 };
 const jakarta = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Jakarta',
@@ -292,6 +312,9 @@ function workspaceWithAccounts(workspace: Workspace, accounts: Account[]): Works
       accountIds.has(row.investment_account_id),
     ),
     balance_updates: workspace.balance_updates.filter((row) => accountIds.has(row.account_id)),
+    investment_holdings: workspace.investment_holdings.filter((row) =>
+      accountIds.has(row.account_id),
+    ),
   };
 }
 export function workspaceForCurrency(workspace: Workspace, currency: Currency): Workspace {
@@ -335,6 +358,9 @@ export function withoutFinanceSheet(workspace: Workspace, bookId: string): Works
       (row) => !accountIds.has(row.investment_account_id),
     ),
     balance_updates: workspace.balance_updates.filter((row) => !accountIds.has(row.account_id)),
+    investment_holdings: workspace.investment_holdings.filter(
+      (row) => !accountIds.has(row.account_id),
+    ),
   };
 }
 export const categoryName = (workspace: Workspace, id: string | null) =>

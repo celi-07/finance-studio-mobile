@@ -9,6 +9,7 @@ import {
   type Currency,
   type Entry,
   type EntryDraft,
+  type Holding,
   type Receipt,
   type SavingsGoal,
   type Valuation,
@@ -25,6 +26,7 @@ export type Editor =
   | { type: 'manage'; collection: ManagementCollection; original?: Row }
   | { type: 'goal'; original?: SavingsGoal }
   | { type: 'valuation'; accountId: string; original?: Valuation }
+  | { type: 'holding'; accountId: string; original?: Holding }
   | { type: 'balance'; accountId?: string; original?: BalanceUpdate }
   | { type: 'receipt'; expenseId: string; claimId: string; original?: Receipt }
   | { type: 'detail'; collection: Collection; original: Row };
