@@ -42,6 +42,7 @@ import {
   useSubmission,
 } from '../ui/primitives';
 import { useTheme } from '../ui/theme';
+import { HoldingForm } from './Holdings';
 
 function Toggle({
   label,
@@ -833,7 +834,16 @@ function BalanceForm({ editor }: { editor: Extract<Editor, { type: 'balance' | '
             if (valuation)
               await store.save(
                 'investment_valuations',
-                { id, investment_account_id: accountId, valued_on: parsed, value_minor: value },
+                {
+                  id,
+                  investment_account_id: accountId,
+                  valued_on: parsed,
+                  value_minor: value,
+                  // A value typed in by hand no longer comes from the assets.
+                  ...(editor.type === 'valuation' && editor.original?.source
+                    ? { source: null, replaced_minor: null }
+                    : {}),
+                },
                 editor.type === 'valuation' ? editor.original : undefined,
               );
             else
@@ -1017,6 +1027,8 @@ export function Editors() {
     case 'balance':
     case 'valuation':
       return <BalanceForm editor={editor} />;
+    case 'holding':
+      return <HoldingForm key={editor.original?.id ?? editor.accountId} editor={editor} />;
     case 'receipt':
       return <ReceiptForm editor={editor} />;
     case 'detail':

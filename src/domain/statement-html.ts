@@ -1,4 +1,13 @@
 import {
+  accountHoldings,
+  assetCode,
+  priceRoute,
+  showPrice,
+  showQuantity,
+  showsHoldings,
+  unitPrice,
+} from './holdings';
+import {
   accountName,
   activity,
   activityLabel,
@@ -77,7 +86,44 @@ export function statementHtml(
           format(row.basis),
           format(row.value),
         ]),
-    );
+    ) + (showsHoldings(period) ? assetTables() : '');
+  const assetTables = () =>
+    workspace.accounts
+      .filter((account) => account.kind === 'investment')
+      .map((account) => {
+        const { rows, moved, total } = accountHoldings(workspace, account.id, currency);
+        if (!rows.length) return '';
+        return table(
+          'Assets in ' + account.name,
+          ['Asset', 'Quantity', 'Price each', 'Value'],
+          [
+            ...rows.map(({ holding, value }) => {
+              const home = holding.kind === 'cash' && holding.symbol === currency;
+              const unit = unitPrice(holding);
+              const route = priceRoute(holding, currency);
+              const priced = holding.priced_at && !home;
+              const units =
+                holding.kind === 'security'
+                  ? 'shares'
+                  : holding.kind === 'custom'
+                    ? 'units'
+                    : assetCode(holding);
+              return [
+                holding.name +
+                  (priced
+                    ? '\nPriced ' + holding.priced_at!.slice(0, 10) + (route && ', ' + route)
+                    : ''),
+                home ? '' : showQuantity(holding.quantity) + ' ' + units,
+                home ? '' : unit === null ? 'No price' : showPrice(unit, currency),
+                value === null ? '' : format(value),
+              ];
+            }),
+            ...(moved ? [['Movements since amounts were checked', '', '', format(moved)]] : []),
+            ...(total === null ? [] : [['Total', '', '', format(total)]]),
+          ],
+        );
+      })
+      .join('');
   let content = '';
   if (title === 'Transactions') {
     const cash = cashLedger(workspace, period, currency);
@@ -135,5 +181,5 @@ export function statementHtml(
       activityTable(activity(workspace, period, currency)) +
       claimsTable() +
       investmentTable();
-  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:16mm}body{font:11px -apple-system,Arial,sans-serif;color:#182033}h1{font-size:25px}h2{font-size:15px;margin-top:24px}p{color:#526079}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px 4px;border-bottom:1px solid #e0e5ee;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}td:last-child,th:last-child{text-align:right}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><h1>Finance Studio · ${escapeHtml(title)}</h1><p>${escapeHtml(periodLabel(period))} · ${escapeHtml(currency)}${demo ? ' · DEMO DATA' : ''} · Reporting timezone: Asia/Jakarta</p>${content}<p>Investment estimates reflect manually entered valuations. Each currency is reported separately.</p></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:16mm}body{font:11px -apple-system,Arial,sans-serif;color:#182033}h1{font-size:25px}h2{font-size:15px;margin-top:24px}p{color:#526079}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:8px 4px;border-bottom:1px solid #e0e5ee;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}td:last-child,th:last-child{text-align:right}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><h1>Finance Studio · ${escapeHtml(title)}</h1><p>${escapeHtml(periodLabel(period))} · ${escapeHtml(currency)}${demo ? ' · DEMO DATA' : ''} · Reporting timezone: Asia/Jakarta</p>${content}<p>Investment estimates reflect the latest saved values. Each currency is reported separately.</p></body></html>`;
 }

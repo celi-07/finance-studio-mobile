@@ -12,6 +12,7 @@ export function demoRepository(): Repository {
     const raw = await AsyncStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
+      parsed.investment_holdings ??= []; // Demos saved before assets existed.
       if (!Object.keys(emptyWorkspace).every((collection) => Array.isArray(parsed[collection])))
         throw Error('Demo storage could not be read. Clear the app’s demo storage to reset it.');
       current = parsed;

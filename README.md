@@ -62,7 +62,7 @@ Native sessions are chunked and stored in Expo SecureStore. Writes publish a new
 | Overview  | Cash balance, cash flow, summaries, spending breakdown, recent activity, account balances, currency summaries, activity calendar, savings goals, wealth and income/expense charts     |
 | Entries   | Virtualized activity list, search/type/account filters, add/edit/delete, transfers, contributions/withdrawals, custom fields, split reimbursement claims                              |
 | Claims    | Outstanding claims, status/person filters, record a deposit, link an existing income payment, inspect and remove individual payments                                                  |
-| Invest    | Portfolio estimates, contributions/withdrawals, create and edit valuations                                                                                                            |
+| Invest    | Portfolio estimates, assets with live prices, contributions/withdrawals, create and edit valuations                                                                                   |
 | Assistant | Instant English/Indonesian answers and drafts without AI, streamed AI chat, statement and photo attachments, saving several drafts at once, approving suggested changes, sharing PDFs |
 | Settings  | Manage accounts, currencies, categories, custom fields, saved people and sheets; archive records; record weekly/monthly balances; sign out                                            |
 
@@ -74,6 +74,14 @@ All four reporting screens share A4 PDF statements through the native share shee
 - Everything else goes to the website's `/api/assistant` with the signed-in session, so no AI key is stored in the app. Google Gemini processes those messages, attachments and relevant records.
 - Nothing is saved until the user confirms it. Combined reimbursement payments and undoing payments are finished on the website.
 - The Expo web build cannot call the website's AI, because the website accepts browser requests only from its own pages. `EXPO_PUBLIC_WEBSITE_URL` points the app at another server for testing.
+
+### Assets and prices
+
+- **Invest > Add asset** lists what an investment account holds: coins, shares, cash, or anything you price yourself. **Update prices** saves the total as the account's value for today.
+- Prices come from the website's `/api/prices` with the signed-in session. It sends only search text, asset codes and a currency to Yahoo Finance. When a pair such as BTC/IDR doesn't exist, it uses US dollars and an exchange rate.
+- If a price can't be fetched, the last one stays with its date. A total that includes an asset without any price is never saved.
+- `src/domain/holdings.ts` is ported from the website's `lib/holdings.ts`. Keep them in step. The website's migration 013 adds the table. Without it, the rest of the app keeps working.
+- The demo and the Expo web build can't fetch prices, so they offer cash and your own prices.
 
 Desktop spreadsheet entry, combined multi-claim payment management, whole-sheet deletion, signup/password recovery, and custom-field reordering remain available on the website. Combined payments from the website are included correctly in mobile balances and reports; the app does not delete one constituent of a combined payment. All supported mobile changes use the existing tables and triggers. No new database, server, migrations, or deployment of the website is required.
 

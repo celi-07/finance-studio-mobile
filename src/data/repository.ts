@@ -15,10 +15,15 @@ function issue(error: { code?: string; message: string }): Error {
   if (error.code === '23503')
     return Error('This record is linked to other records. Refresh and review those first.');
   if (error.code === '42501') return Error('Verify your email to access these records.');
+  if (missingTable(error))
+    return Error('Assets need a database update first. Your other records are unaffected.');
   return Error(
     'Couldn’t reach Finance Studio. Check your connection and retry. Your draft is still here.',
   );
 }
+// Before the website's migration 013, or after undoing it, everything else keeps working.
+const missingTable = (error: { code?: string }) =>
+  error.code === 'PGRST205' || error.code === '42P01';
 export function cloudRepository(client: SupabaseClient, userId: string): Repository {
   return {
     async load(signal) {
@@ -38,6 +43,7 @@ export function cloudRepository(client: SupabaseClient, userId: string): Reposit
             if (signal) query = query.abortSignal(signal);
             if (after) query = query.gt('id', after);
             const { data, error } = await query;
+            if (error && collection === 'investment_holdings' && missingTable(error)) break;
             if (error) throw issue(error);
             rows.push(...data);
             if (data.length < 500) break;
