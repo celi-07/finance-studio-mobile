@@ -6,9 +6,9 @@ The app preserves the website's logo, pastel gradients, rounded panels, route co
 
 ## Product tour
 
-[![Watch the 80-second Finance Studio web and mobile product tour](https://finance-studio.whiteeorangee.com/product-tour/poster.jpg)](https://finance-studio.whiteeorangee.com/#product-tour)
+[![Watch the 70-second Finance Studio web and mobile product tour](https://finance-studio.whiteeorangee.com/product-tour/poster.jpg)](https://finance-studio.whiteeorangee.com/#product-tour)
 
-[Watch the video](https://finance-studio.whiteeorangee.com/#product-tour) · [Open the MP4](https://finance-studio.whiteeorangee.com/product-tour/finance-studio.mp4)
+[Watch the video](https://finance-studio.whiteeorangee.com/#product-tour) · [Open the MP4](https://finance-studio.whiteeorangee.com/product-tour/finance-studio.mp4?v=5)
 
 ## Run
 
